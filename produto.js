@@ -190,4 +190,31 @@
   } else {
     await openView(id);
   }
+  (async () => {
+  const products = await window.DM_STORE.getProducts();
+  async function blobToDataURL(blob){
+    if(!blob) return null;
+    return await new Promise(r => {
+      const fr = new FileReader();
+      fr.onload = ()=> r(fr.result);
+      fr.readAsDataURL(blob);
+    });
+  }
+  for (const p of products) {
+    if (p.imageType === 'idb' && p.imageId) {
+      try {
+        const blob = await window.DM_STORE.getImageBlob(p.imageId);
+        const dataUrl = await blobToDataURL(blob);
+        if (dataUrl) { p.imageType = 'data'; p.imageUrl = dataUrl; delete p.imageId; }
+      } catch(e){ console.warn('erro image', p.id, e); }
+    }
+  }
+  const a = document.createElement('a');
+  a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(products));
+  a.download = 'products-with-images.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  console.log('Download gerado: products-with-images.json');
+})();
 })();

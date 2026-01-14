@@ -278,4 +278,8 @@
 
   // debug opcional
   console.log("storage.js OK — window.DM_STORE pronto");
+// Removed automatic download to avoid unwanted file saves on page load.
+// If you need an export button, call the export function manually.
+window.DM_STORE?.getProducts().then(list=>{ console.log('produtos:', list.length); console.log(list.slice(0,3)); });
 })();
+
