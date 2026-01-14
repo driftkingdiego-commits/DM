@@ -83,16 +83,10 @@
   <div id="grid" class="grid"></div>
 </main>
 
-<script src="storage.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js/dist/umd/supabase.min.js"></script>
+<script src="storage.supabase.js"></script>
 <script src="seed.js"></script>
 <script src="listagem.js"></script>
-window.DM_STORE.getProducts().then(list=>{
-  const a=document.createElement('a');
-  a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(list));
-  a.download='products.json';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-});
+
 </body>
 </html>
