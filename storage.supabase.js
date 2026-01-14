@@ -1,7 +1,7 @@
 // storage.supabase.js — DM_STORE backed by Supabase (Postgres + Storage)
 // Configure the values below (paste your anon key into SUPABASE_ANON_KEY)
 const SUPABASE_URL = "https://ixguqgayqdlvhrdrmrjj.supabase.co";
-const SUPABASE_ANON_KEY = "REPLACE_WITH_YOUR_ANON_KEY"; // <- paste anon key here
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml4Z3VxZ2F5cWRsdmhyZHJtcmpqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjgzNjE0OTksImV4cCI6MjA4MzkzNzQ5OX0.R_JG7V5prQzFfmt6RfEG5nwWEwf6lbMAZxIsyk4orfA";
 const SUPABASE_BUCKET = "product-images";
 
 (function () {
