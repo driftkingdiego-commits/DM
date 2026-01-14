@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DM Imports — Categoria</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img class="logo" src="logo.png" alt="DM Imports" />
+      <div class="brandText">
+        <div class="brandName">DM Imports</div>
+        <div class="brandSub" id="subtitle">Categoria</div>
+      </div>
+    </div>
+
+    <nav class="tabs">
+      <a href="index.html" class="tab">Home</a>
+      <a href="nacionais.html" class="tab">Nacionais</a>
+      <a href="importados.html" class="tab">Importados</a>
+      <a href="fornecedores.html" class="tab">Fornecedores</a>
+      <a href="catalogo.html" class="tab">Catálogo</a>
+    </nav>
+  </header>
+
+  <main class="layout single">
+    <section class="panel">
+      <div class="panelHead">
+        <h3 id="catTitle">Categoria</h3>
+      </div>
+
+      <div class="hint" id="catMeta"></div>
+
+      <input id="search" class="search" placeholder="Buscar itens dentro desta categoria..." />
+      <div id="grid" class="grid"></div>
+    </section>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="common.js"></script>
+  <script src="categoria.js"></script>
+</body>
+</html>

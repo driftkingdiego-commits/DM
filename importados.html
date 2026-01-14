@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Importados • DM Imports</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <nav class="tabs">
+    <a href="index.html" class="tab">Home</a>
+    <a href="nacionais.html" class="tab">Nacionais</a>
+    <a href="importados.html" class="tab active">Importados</a>
+    <a href="fornecedores.html" class="tab">Fornecedores</a>
+    <a href="catalogo.html" class="tab">Catálogo</a>
+  </nav>
+</header>
+
+<main class="panel">
+  <div class="panelHead">
+    <h3>PRODUTOS IMPORTADOS</h3>
+    <button id="btnAdd" class="btnGold" type="button">+ Adicionar produto</button>
+  </div>
+
+  <button id="btnAddNew" class="btnGold" type="button" style="margin: 12px 0;">
+    + Novo Produto
+  </button>
+
+  <input id="search" class="search" placeholder="Buscar itens importados..." />
+
+  <div class="subTabs" id="genderTabs">
+    <button data-gender="masculino" class="active" type="button">Masculino</button>
+    <button data-gender="feminino" type="button">Feminino</button>
+  </div>
+
+  <div class="subTabs small" id="categoryTabs">
+    <button data-category="tenis" class="active" type="button">Tênis</button>
+    <button data-category="roupas" type="button">Roupas</button>
+    <button data-category="conjuntos" type="button">Conjuntos</button>
+    <button data-category="acessorios" type="button">Acessórios</button>
+    <button data-category="perfumes" type="button">Perfumes</button>
+  </div>
+
+  <select id="brandFilter" class="brandFilter">
+    <option value="">Todas as marcas</option>
+    <option>Louis Vuitton</option>
+    <option>Gucci</option>
+    <option>Dior</option>
+    <option>Versace</option>
+    <option>Balmain</option>
+    <option>Balenciaga</option>
+    <option>Nike</option>
+<option>Jordan</option>
+<option>Alexander Mcqueen</option>
+<option>Kroocs</option>
+<option>Veja</option>
+<option>Vans</option>
+<option>Mizuno</option>
+<option>Lanvin</option>
+<option>Maison Mihara</option>
+<option>Amiri</option>
+<option>Adidas</option>
+<option>Yeezy</option>
+<option>On</option>
+<option>New Balance</option>
+<option>Bape</option>
+<option>Golden Goose</option>
+<option>Timberland</option>
+<option>Kids</option>
+<option>Off White</option>
+<option>Puma</option>
+<option>Chuteiras</option>
+<option>Birkenstock</option>
+<option>UGG</option>
+<option>Kobe</option>
+<option>Prada</option>
+<option>Hermes</option>
+<option>ALO</option>
+
+  </select>
+
+  <div id="grid" class="grid"></div>
+</main>
+
+<script src="storage.js"></script>
+<script src="listagem.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DM Imports — Fornecedores</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img class="logo" src="logo.png" alt="DM Imports" />
+      <div class="brandText">
+        <div class="brandName">DM Imports</div>
+        <div class="brandSub">Fornecedores</div>
+      </div>
+    </div>
+
+    <nav class="tabs">
+      <a href="index.html" class="tab">Home</a>
+      <a href="nacionais.html" class="tab">Nacionais</a>
+      <a href="importados.html" class="tab">Importados</a>
+      <a href="fornecedores.html" class="tab active">Fornecedores</a>
+      <a href="catalogo.html" class="tab">Catálogo</a>
+    </nav>
+  </header>
+
+  <main class="layout single">
+    <section class="panel">
+      <div class="panelHead">
+        <h3>Fornecedores</h3>
+        <button id="btnAddSupplier" class="btnGold">+ Adicionar fornecedor</button>
+      </div>
+
+      <input id="search" class="search" placeholder="Buscar fornecedor..." />
+      <div id="suppliers" class="supplierList"></div>
+    </section>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="storage.js"></script>
+  <script src="common.js"></script>
+
+  <!-- ✅ define antes do JS da página -->
+  <script>window.LIST_MODE = "SUPPLIERS";</script>
+
+  <!-- ✅ JS certo (fornecedores), REMOVI listagem.js daqui -->
+  <script src="fornecedores.js"></script>
+</body>
+</html>

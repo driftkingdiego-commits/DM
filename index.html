@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DM Imports — Dashboard</title>
+
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- Globo (mantém como estava) -->
+  <script src="https://unpkg.com/three@0.161.0/build/three.min.js"></script>
+  <script src="https://unpkg.com/globe.gl@2.34.0/dist/globe.gl.min.js"></script>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img class="logo" src="logo.png" alt="DM Imports" />
+      <div class="brandText">
+        <div class="brandName">DM Imports</div>
+        <div class="brandSub">Dashboard</div>
+      </div>
+    </div>
+
+    <nav class="tabs">
+      <a href="index.html" class="tab active">Home</a>
+      <a href="nacionais.html" class="tab">Nacionais</a>
+      <a href="importados.html" class="tab">Importados</a>
+      <a href="fornecedores.html" class="tab">Fornecedores</a>
+      <a href="catalogo.html" class="tab">Catálogo</a>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <aside class="left">
+      <section class="panel">
+        <h3>ATALHOS</h3>
+        <div class="grid2">
+          <a href="nacionais.html" class="quick" style="display:block;text-decoration:none;color:inherit">
+            <div class="quickBig">BR</div>
+            <div class="quickSmall">Produtos Nacionais</div>
+          </a>
+
+          <a href="importados.html" class="quick" style="display:block;text-decoration:none;color:inherit">
+            <div class="quickBig">CN</div>
+            <div class="quickSmall">Produtos Importados</div>
+          </a>
+
+          <div class="stat">
+            <div class="statBig" id="statSuppliers">0</div>
+            <div class="statSmall">Fornecedores</div>
+          </div>
+          <div class="stat">
+            <div class="statBig" id="statCats">0</div>
+            <div class="statSmall">Categorias</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h3>BUSCA (atalho)</h3>
+        <input id="searchHome" class="search" placeholder="Buscar produto/categoria..." />
+        <div class="hint">Enter → abre a página Catálogo já filtrada.</div>
+      </section>
+
+      <!-- ✅ AQUI: trocamos o painel de fornecedores por vitrine rotativa -->
+      <section class="panel">
+        <h3>EM DESTAQUE</h3>
+        <div id="supplierList" class="supplierList"></div>
+      </section>
+    </aside>
+
+    <section class="right">
+      <section class="panel">
+        <div class="panelHead">
+          <h3>MAPA DE FORNECEDORES</h3>
+          <div class="legend">
+            <span class="dot br"></span> BR
+            <span class="dot cn"></span> CN
+          </div>
+        </div>
+
+        <div id="globeWrap">
+          <div id="globe"></div>
+        </div>
+
+        <div class="hint">
+          Dica: arraste o globo; clique em um marcador para abrir o fornecedor (se houver link).
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panelHead">
+          <h3>DESTAQUES (clique abre a categoria)</h3>
+        </div>
+        <div id="highlights" class="grid"></div>
+      </section>
+    </section>
+  </main>
+
+  <script src="data.js"></script>
+<script src="common.js"></script>
+<script src="storage.js"></script>
+<script src="home.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DM Imports — Produto</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img class="logo" src="logo.png" alt="DM Imports" />
+      <div class="brandText">
+        <div class="brandName">DM Imports</div>
+        <div class="brandSub" id="subtitle">Produto</div>
+      </div>
+    </div>
+
+    <nav class="tabs">
+      <a href="index.html" class="tab">Home</a>
+      <a href="nacionais.html" class="tab">Nacionais</a>
+      <a href="importados.html" class="tab">Importados</a>
+      <a href="fornecedores.html" class="tab">Fornecedores</a>
+      <a href="catalogo.html" class="tab">Catálogo</a>
+    </nav>
+  </header>
+
+  <main class="layout single">
+    <section class="panel">
+
+      <!-- VISUALIZAÇÃO -->
+      <div class="productPage" id="viewWrap">
+        <div class="productImg">
+          <img id="img" alt="Produto" />
+        </div>
+
+        <div class="productInfo">
+          <h2 id="name" style="margin:0 0 8px"></h2>
+          <div class="hint" id="meta"></div>
+
+          <div class="pillRow" style="margin-top:10px">
+            <span class="pill" id="price"></span>
+            <span class="pill" id="sizes"></span>
+          </div>
+
+          <div style="margin-top:14px">
+            <a id="link" class="tab" target="_blank" style="display:inline-block;text-decoration:none">Abrir link</a>
+            <a id="backCat" class="tab" style="display:inline-block;text-decoration:none;margin-left:8px">Voltar pra categoria</a>
+          </div>
+
+          <!-- ✅ NOVO: editar / excluir -->
+          <div class="actionsRow" style="margin-top:12px">
+            <button id="btnEdit" class="btnGold" type="button">Editar</button>
+            <button id="btnDelete" class="btnGhost" type="button">Excluir</button>
+          </div>
+
+          <div class="hint" style="margin-top:14px" id="desc"></div>
+        </div>
+      </div>
+
+      <!-- FORM (NOVO + EDITAR) -->
+      <div id="newWrap" style="display:none">
+        <div class="panelHead" style="margin-bottom:12px">
+          <h3 id="newTitle">NOVO PRODUTO</h3>
+          <a id="newBack" class="tab" style="text-decoration:none">Voltar</a>
+        </div>
+
+        <div class="formGrid">
+          <div class="field">
+            <label>Origem</label>
+            <select id="f_origin">
+              <option value="BR">Nacionais</option>
+              <option value="CN">Importados</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Gênero</label>
+            <select id="f_gender">
+              <option value="masculino">Masculino</option>
+              <option value="feminino">Feminino</option>
+            </select>
+          </div>
+
+          <div class="field full">
+            <label>Nome do Produto</label>
+            <input id="f_name" placeholder="Ex: Tênis LV Trainer" />
+          </div>
+
+          <div class="field">
+            <label>Marca</label>
+            <input id="f_brand" placeholder="Ex: Louis Vuitton" />
+          </div>
+
+          <div class="field">
+            <label>Categoria</label>
+            <select id="f_cat">
+              <option value="tenis">Tênis</option>
+              <option value="roupas">Roupas</option>
+              <option value="conjuntos">Conjuntos</option>
+              <option value="acessorios">Acessórios</option>
+              <option value="perfumes">Perfumes</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Preço</label>
+            <input id="f_price" placeholder="Ex: R$ 399,90" />
+          </div>
+
+          <div class="field">
+            <label>Tamanhos</label>
+            <input id="f_sizes" placeholder="Ex: 38-43 / Sob consulta" />
+          </div>
+
+          <div class="field full">
+            <label>Fornecedor (ID)</label>
+            <input id="f_supplierId" placeholder="Cole o ID do fornecedor (da aba Fornecedores)" />
+          </div>
+
+          <div class="field full">
+            <label>Link do Produto</label>
+            <input id="f_url" placeholder="https://..." />
+          </div>
+
+          <div class="field full">
+            <label>Imagem (arquivo)</label>
+            <input id="f_imageFile" type="file" accept="image/*" />
+          </div>
+
+          <div class="field full">
+            <label>Imagem (URL - opcional)</label>
+            <input id="f_imageUrl" placeholder="https://..." />
+          </div>
+
+          <div class="field full">
+            <label>Descrição</label>
+            <textarea id="f_desc" placeholder="Detalhes do produto..."></textarea>
+          </div>
+        </div>
+
+        <div class="actionsRow">
+          <button id="btnCancelNew" class="btnGhost" type="button">Cancelar</button>
+          <button id="btnSaveNew" class="btnGold" type="button">Salvar</button>
+        </div>
+
+        <div class="hint" id="newHint"></div>
+      </div>
+
+    </section>
+  </main>
+
+  <script src="storage.js"></script>
+  <script src="produto.js"></script>
+</body>
+</html>
