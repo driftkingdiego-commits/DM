@@ -83,9 +83,96 @@
   <div id="grid" class="grid"></div>
 </main>
 
-<script src="/storage.js"></script>
-<script src="seed.js"></script>
-<script src="listagem.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js/dist/umd/supabase.min.js"></script>
+<script>
+// Configuração do Supabase
+const supabaseUrl = 'https://wtltvipuklldzqzywuoe.supabase.co';
+const supabaseKey = 'sb_publishable_sBLeod5EpY9yLkWA0gy_PA_oLTTSQeO';
+const supabase = supabase.createClient(supabaseUrl, supabaseKey);
+
+const grid = document.getElementById("grid");
+const searchEl = document.getElementById("search");
+const genderTabs = document.getElementById("genderTabs");
+const categoryTabs = document.getElementById("categoryTabs");
+const brandFilter = document.getElementById("brandFilter");
+let selectedGender = "masculino";
+let selectedCategory = "tenis";
+let selectedBrand = "";
+
+function escapeHtml(str) {
+  return (str ?? "").toString()
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+}
+
+function matchesQuery(p, q) {
+  if (!q) return true;
+  const t = `${p.name || ""} ${p.categoryTitle || ""}`.toLowerCase();
+  return t.includes(q);
+}
+
+async function draw() {
+  const q = (searchEl?.value || "").toLowerCase();
+  // Busca produtos do Supabase
+  let { data: products, error } = await supabase
+    .from('products')
+    .select('*')
+    .eq('origin', 'CN');
+  if (error) {
+    grid.innerHTML = `<div class="hint">Erro ao buscar produtos: ${error.message}</div>`;
+    return;
+  }
+  const filtered = products
+    .filter(p => matchesQuery(p, q))
+    .filter(p => !selectedGender || (p.gender || "masculino") === selectedGender)
+    .filter(p => {
+      if (!selectedCategory) return true;
+      const t = (p.categoryTitle || "").toLowerCase();
+      return t.includes(selectedCategory);
+    })
+    .filter(p => !selectedBrand || (p.name || "").includes(selectedBrand));
+
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="hint">Nenhum produto encontrado.</div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(p => `
+    <a class="item" href="produto.html?id=${encodeURIComponent(p.id)}">
+      <img src="${escapeHtml(p.image_url || '')}" alt="Produto">
+      <div class="info">
+        <div class="title">${escapeHtml(p.name)}</div>
+        <div class="sub">${escapeHtml(p.categoryTitle || "")}</div>
+        <div class="badge">${escapeHtml(p.price || "Valor a confirmar")}</div>
+      </div>
+    </a>
+  `).join("");
+}
+
+searchEl?.addEventListener("input", draw);
+genderTabs?.addEventListener("click", e => {
+  if (!e.target.dataset.gender) return;
+  selectedGender = e.target.dataset.gender;
+  [...genderTabs.children].forEach(b =>
+    b.classList.toggle("active", b.dataset.gender === selectedGender)
+  );
+  draw();
+});
+categoryTabs?.addEventListener("click", e => {
+  if (!e.target.dataset.category) return;
+  selectedCategory = e.target.dataset.category;
+  [...categoryTabs.children].forEach(b =>
+    b.classList.toggle("active", b.dataset.category === selectedCategory)
+  );
+  draw();
+});
+brandFilter?.addEventListener("change", e => {
+  selectedBrand = e.target.value;
+  draw();
+});
+draw();
+</script>
 
 </body>
 </html>
