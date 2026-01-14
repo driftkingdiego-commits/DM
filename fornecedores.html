@@ -1,23 +1,6 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-  <script type="module">
-    import { supabase } from "./supabaseClient.js";
-    const { data } = await supabase.auth.getSession();
-    if (!data.session) location.href = "login.html";
-    const injectLogout = () => {
-      const header = document.querySelector('header.topbar');
-      if (!header || header.querySelector('#logoutBtn')) return;
-      const btn = document.createElement('button');
-      btn.id = 'logoutBtn';
-      btn.className = 'btnPlain';
-      btn.textContent = 'Sair';
-      btn.addEventListener('click', async () => { await supabase.auth.signOut(); location.href='login.html'; });
-      const nav = header.querySelector('.tabs');
-      if (nav) nav.appendChild(btn); else header.appendChild(btn);
-    };
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', injectLogout); else injectLogout();
-  </script>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>DM Imports — Fornecedores</title>
@@ -55,7 +38,7 @@
   </main>
 
   <script src="data.js"></script>
-    <script src="storage.supabase.js"></script>
+  <script src="/storage.js"></script>
   <script src="seed.js"></script>
   <script src="common.js"></script>
 

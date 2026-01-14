@@ -1,31 +1,6 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-  <script type="module">
-    import { supabase } from "./supabaseClient.js";
-    const { data } = await supabase.auth.getSession();
-    if (!data.session) location.href = "login.html";
-    // add logout button to topbar
-    const headerReady = () => {
-      const header = document.querySelector('header.topbar');
-      if (!header) return false;
-      if (header.querySelector('#logoutBtn')) return true;
-      const btn = document.createElement('button');
-      btn.id = 'logoutBtn';
-      btn.className = 'btnPlain';
-      btn.textContent = 'Sair';
-      btn.style.marginLeft = '12px';
-      btn.addEventListener('click', async () => {
-        await supabase.auth.signOut();
-        location.href = 'login.html';
-      });
-      const tabs = header.querySelector('.tabs');
-      if (tabs) tabs.appendChild(btn);
-      else header.appendChild(btn);
-      return true;
-    };
-    if (!headerReady()) document.addEventListener('DOMContentLoaded', headerReady);
-  </script>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>DM Imports — Dashboard</title>
@@ -53,46 +28,10 @@
       <a href="importados.html" class="tab">Importados</a>
       <a href="fornecedores.html" class="tab">Fornecedores</a>
       <a href="catalogo.html" class="tab">Catálogo</a>
-      <button id="exportBtn" class="tab" style="background:#d7b76a;color:#222;">Exportar produtos com fotos</button>
     </nav>
   </header>
 
   <main class="layout">
-    <script>
-      document.addEventListener('DOMContentLoaded', function(){
-        const btn = document.getElementById('exportBtn');
-        if (!btn) return;
-        btn.addEventListener('click', async function(){
-          btn.disabled = true;
-          btn.textContent = 'Exportando...';
-          if (!window.DM_STORE) { alert('DM_STORE não disponível'); return; }
-          const products = await window.DM_STORE.getProducts();
-          async function blobToDataURL(blob) {
-            return new Promise(resolve => {
-              const reader = new FileReader();
-              reader.onloadend = () => resolve(reader.result);
-              reader.readAsDataURL(blob);
-            });
-          }
-          for (const p of products) {
-            if (p.imageType === 'idb' && p.imageId) {
-              const blob = await window.DM_STORE.getImageBlob(p.imageId);
-              if (blob) {
-                p.imageUrl = await blobToDataURL(blob);
-              }
-            }
-          }
-          const a = document.createElement('a');
-          a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(products));
-          a.download = 'products-with-images.json';
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          btn.disabled = false;
-          btn.textContent = 'Exportar produtos com fotos';
-        });
-      });
-    </script>
     <aside class="left">
       <section class="panel">
         <h3>ATALHOS</h3>
@@ -161,7 +100,7 @@
 
   <script src="data.js"></script>
 <script src="common.js"></script>
-   <script src="storage.supabase.js"></script>
+  <script src="/storage.js"></script>
     <script src="home.js"></script>
     <script src="seed.js"></script>
 
