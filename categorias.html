@@ -26,22 +26,34 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <img class="logo" src="logo.png" alt="DM Imports" />
-      <div class="brandText">
-        <div class="brandName">DM Imports</div>
-        <div class="brandSub" id="subtitle">Categoria</div>
-      </div>
-    </div>
-
-    <nav class="tabs">
-      <a href="index.html" class="tab">Home</a>
-      <a href="nacionais.html" class="tab">Nacionais</a>
-      <a href="importados.html" class="tab">Importados</a>
-      <a href="fornecedores.html" class="tab">Fornecedores</a>
-      <a href="catalogo.html" class="tab">Catálogo</a>
-    </nav>
-  </header>
-
+  <script type="module" src="supabaseClient.js"></script>
+  <script src="storage.supabase.js"></script>
+  <script>
+    (async function(){
+      const { data } = await window.supabase.auth.getSession();
+      if (!data.session) location.href = "login.html";
+      // add logout button to topbar
+      const headerReady = () => {
+        const header = document.querySelector('header.topbar');
+        if (!header) return false;
+        if (header.querySelector('#logoutBtn')) return true;
+        const btn = document.createElement('button');
+        btn.id = 'logoutBtn';
+        btn.className = 'btnPlain';
+        btn.textContent = 'Sair';
+        btn.style.marginLeft = '12px';
+        btn.addEventListener('click', async () => {
+          await window.supabase.auth.signOut();
+          location.href = 'login.html';
+        });
+        const tabs = header.querySelector('.tabs');
+        if (tabs) tabs.appendChild(btn);
+        else header.appendChild(btn);
+        return true;
+      };
+      if (!headerReady()) document.addEventListener('DOMContentLoaded', headerReady);
+    })();
+  </script>
   <main class="layout single">
     <section class="panel">
       <div class="panelHead">

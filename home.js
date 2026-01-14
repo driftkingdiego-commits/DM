@@ -155,13 +155,17 @@
   // ---------- globo com pontos ----------
   function initGlobe() {
     const wrap = document.getElementById("globe");
-    if (!wrap) return;
-
-    if (typeof Globe !== "function") {
-      console.warn("Globe.gl não carregou. Confere os scripts do globo no index.html.");
+    if (!wrap) {
+      console.error("[Globo] Elemento #globe não encontrado no DOM.");
       return;
     }
 
+    if (typeof Globe !== "function") {
+      console.error("[Globo] Globe.gl não carregou. Confere os scripts do globo no index.html.");
+      return;
+    }
+
+    console.log("[Globo] Iniciando globo...");
     const points = [
       {
         id: "BR",
@@ -181,26 +185,27 @@
       }
     ];
 
-    const g = Globe()(wrap)
-      // ✅ textura colorida (blue marble)
-      .globeImageUrl("//unpkg.com/three-globe/example/img/earth-blue-marble.jpg")
-      .backgroundColor("rgba(0,0,0,0)")
-      .pointsData(points)
-      .pointLat(d => d.lat)
-      .pointLng(d => d.lng)
-      .pointAltitude(0.02)
-      .pointRadius(d => d.size || 0.8)
-      .pointLabel(d => d.label)
-      .onPointClick(d => {
-        if (d?.url) location.href = d.url;
-      });
-
-    g.pointOfView({ lat: -14.2350, lng: -51.9253, altitude: 2.1 }, 1200);
-
     try {
+      const g = Globe()(wrap)
+        .globeImageUrl("//unpkg.com/three-globe/example/img/earth-blue-marble.jpg")
+        .backgroundColor("rgba(0,0,0,0)")
+        .pointsData(points)
+        .pointLat(d => d.lat)
+        .pointLng(d => d.lng)
+        .pointAltitude(0.02)
+        .pointRadius(d => d.size || 0.8)
+        .pointLabel(d => d.label)
+        .onPointClick(d => {
+          if (d?.url) location.href = d.url;
+        });
+
+      g.pointOfView({ lat: -14.2350, lng: -51.9253, altitude: 2.1 }, 1200);
       g.controls().autoRotate = true;
       g.controls().autoRotateSpeed = 0.45;
-    } catch {}
+      console.log("[Globo] Globo iniciado com sucesso.");
+    } catch (e) {
+      console.error("[Globo] Erro ao iniciar o globo:", e);
+    }
   }
 
   // ---------- controla virada da hora ----------
