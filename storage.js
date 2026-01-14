@@ -1,7 +1,51 @@
+// Corrige produtos sem imagem no IndexedDB
+window.addEventListener('DOMContentLoaded', async () => {
+  if (!window.DM_STORE) return;
+  const produtos = await window.DM_STORE.getProducts();
+  let alterou = false;
+  for (const p of produtos) {
+    if (!p.image || p.image === '' || p.image === undefined) {
+      p.image = 'img/placeholder.jpg';
+      await window.DM_STORE.saveProduct(p);
+      alterou = true;
+    }
+  }
+  if (alterou) {
+    console.log('Corrigidos produtos sem imagem. Recarregue a página para ver o efeito.');
+  }
+});
 // storage.js — DM_STORE com IndexedDB (produtos, fornecedores e imagens)
 // Suporta centenas/milhares de itens com fotos sem estourar localStorage.
 
+// Restaura produtos do data.js para IndexedDB se o banco estiver vazio
 (function () {
+  async function restoreProductsIfEmpty() {
+    if (!window.DM_DATA || !window.DM_DATA.nationals || !window.DM_DATA.imported) {
+      console.warn('DM_DATA não carregado ou incompleto');
+      return;
+    }
+    const existing = await window.DM_STORE.getProducts();
+    console.log('Produtos no IndexedDB:', existing.length);
+    if (existing && existing.length > 0) return;
+    const all = [...window.DM_DATA.nationals, ...window.DM_DATA.imported];
+    for (const prod of all) {
+      // Adapta para o formato esperado pelo IndexedDB
+      await window.DM_STORE.saveProduct({
+        id: prod.id,
+        origin: prod.supplierId === 'JU' ? 'BR' : 'CN',
+        name: prod.name,
+        price: prod.price,
+        sizes: prod.sizes,
+        supplierId: prod.supplierId,
+        url: prod.link,
+        categoryTitle: prod.category,
+        desc: '',
+        image: prod.image || '',
+      });
+      console.log('Produto restaurado:', prod.id, prod.name);
+    }
+    console.log('Produtos restaurados do data.js para IndexedDB');
+  }
   const DB_NAME = "dm_imports_db_v1";
   const DB_VERSION = 1;
 
@@ -173,7 +217,32 @@
     },
 
     async getProductById(id) {
-      return getOne(STORES.products, id);
+      let prod = await getOne(STORES.products, id);
+      console.log('[getProductById] Procurando produto', id, 'no IndexedDB:', prod);
+      if (!prod && window.DM_DATA) {
+        // Procura no data.js
+        const all = [...(window.DM_DATA.nationals||[]), ...(window.DM_DATA.imported||[])];
+        const found = all.find(p => String(p.id) === String(id));
+        console.log('[getProductById] Produto encontrado no data.js:', found);
+        if (found) {
+          // Adapta e importa para o banco local
+          await window.DM_STORE.saveProduct({
+            id: found.id,
+            origin: found.supplierId === 'JU' ? 'BR' : 'CN',
+            name: found.name,
+            price: found.price,
+            sizes: found.sizes,
+            supplierId: found.supplierId,
+            url: found.link,
+            categoryTitle: found.category,
+            desc: '',
+            image: found.image || '',
+          });
+          prod = await getOne(STORES.products, id);
+          console.log('[getProductById] Produto restaurado e salvo no IndexedDB:', prod);
+        }
+      }
+      return prod;
     },
 
     /**
@@ -273,14 +342,12 @@
     },
   };
 
-  // ✅ EXATAMENTE isso que faltava no teu arquivo:
-  window.DM_STORE = DM_STORE;
 
+  window.DM_STORE = DM_STORE;
   // debug opcional
   console.log("storage.js OK — window.DM_STORE pronto");
-// Removed automatic download to avoid unwanted file saves on page load.
-// If you need an export button, call the export function manually.
-window.DM_STORE?.getProducts().then(list=>{ console.log('produtos:', list.length); console.log(list.slice(0,3)); });
+  // Restaura produtos do data.js se necessário
+  setTimeout(restoreProductsIfEmpty, 500);
 })();
 
 

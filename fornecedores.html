@@ -7,6 +7,33 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+    <button id="btnImportFornecedores" style="position:fixed;top:50px;right:10px;z-index:9999;background:#ffd700;color:#222;padding:8px 16px;border:none;border-radius:6px;cursor:pointer;font-weight:bold;">Importar fornecedores para nuvem</button>
+    <input type="file" id="inputImportFornecedores" accept="application/json" style="display:none" />
+    <script type="module">
+      import { addSupplier } from './firebaseSuppliers.js';
+      const btnImport = document.getElementById('btnImportFornecedores');
+      const inputImport = document.getElementById('inputImportFornecedores');
+      btnImport.onclick = () => inputImport.click();
+      inputImport.onchange = async function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const fornecedores = JSON.parse(text);
+          let ok = 0, fail = 0;
+          for (const f of fornecedores) {
+            try {
+              await addSupplier(f);
+              ok++;
+            } catch (err) { fail++; }
+          }
+          alert(`Importação concluída! ${ok} fornecedores enviados para o Firestore. ${fail ? fail + ' falharam.' : ''}`);
+        } catch (err) {
+          alert('Erro ao importar: ' + err);
+        }
+        inputImport.value = '';
+      };
+    </script>
   <header class="topbar">
     <div class="brand">
       <img class="logo" src="logo.png" alt="DM Imports" />
@@ -38,8 +65,7 @@
   </main>
 
   <script src="data.js"></script>
-  <script src="/storage.js"></script>
-  <script src="seed.js"></script>
+  <script src="storage.js"></script>
   <script src="common.js"></script>
 
   <!-- ✅ define antes do JS da página -->

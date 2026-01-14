@@ -1,3 +1,6 @@
+
+import { getProductById as getProductByIdFirebase, addProduct as addProductFirebase, updateProduct as updateProductFirebase } from './firebaseProducts.js';
+
 (async function () {
   const $ = (sel) => document.querySelector(sel);
 
@@ -69,45 +72,42 @@
     $("#f_desc").value = product?.desc || "";
 
     // se já tinha imagem URL guardada
-    $("#f_imageUrl").value = product?.imageUrl || "";
+    $("#f_imageUrl").value = product?.image || "";
 
     const backHref = (origin === "CN") ? "importados.html" : "nacionais.html";
     $("#newBack").href = backHref;
     $("#btnCancelNew").onclick = () => (location.href = backHref);
 
-    $("#btnSaveNew").onclick = async () => {
+    const btnSave = $("#btnSaveNew");
+    if (btnSave) btnSave.onclick = async () => {
       try {
         const prod = {
-          id: editingId || undefined,
-          origin: $("#f_origin").value,
-          gender: $("#f_gender").value,
-          categoryTitle: $("#f_cat").value,
-          supplierId: $("#f_supplierId").value.trim(),
-          price: $("#f_price").value.trim(),
-          sizes: $("#f_sizes").value.trim(),
-          url: $("#f_url").value.trim(),
-          desc: $("#f_desc").value.trim(),
+          origin: $("#f_origin")?.value || '',
+          gender: $("#f_gender")?.value || '',
+          categoryTitle: $("#f_cat")?.value || '',
+          supplierId: $("#f_supplierId")?.value?.trim() || '',
+          price: $("#f_price")?.value?.trim() || '',
+          sizes: $("#f_sizes")?.value?.trim() || '',
+          url: $("#f_url")?.value?.trim() || '',
+          desc: $("#f_desc")?.value?.trim() || '',
         };
 
-        const brand = $("#f_brand").value.trim();
-        const baseName = $("#f_name").value.trim();
+        const brand = $("#f_brand")?.value?.trim() || '';
+        const baseName = $("#f_name")?.value?.trim() || '';
         if (!baseName) {
           if (hint) hint.textContent = "Preencha pelo menos o nome do produto.";
           return;
         }
         prod.name = brand ? `${brand} — ${baseName}` : baseName;
 
-        // imagem: arquivo > url
+        // Imagem: pega URL do campo
         const file = $("#f_imageFile")?.files?.[0];
-        const urlImg = $("#f_imageUrl")?.value.trim();
+        let imageUrl = $("#f_imageUrl")?.value?.trim() || '';
+        prod.image = imageUrl;
 
-        if (file) prod.image = file;
-        else if (urlImg) prod.image = urlImg;
-        else prod.image = ""; // não muda imagem na edição (storage.js mantém)
-
-        // ✅ storage.js retorna o produto inteiro, não só id
-        const saved = await DM_STORE.saveProduct(prod);
-        location.href = `produto.html?id=${encodeURIComponent(saved.id)}`;
+        // Salva sempre no Firebase (Firestore + Storage)
+        const saved = await addProductFirebase(prod, file);
+        location.href = `produto.html?id=${saved.id}`;
       } catch (e) {
         console.error(e);
         if (hint) hint.textContent = "Erro ao salvar. Abre o console (F12).";
@@ -116,8 +116,8 @@
   }
 
   async function openView(productId) {
-    // ✅ IMPORTANTE: await
-    const p = await DM_STORE.getProductById(productId);
+    // Busca sempre do Firebase
+    let p = await getProductByIdFirebase(productId);
 
     if (!p) {
       editingId = null;
@@ -148,9 +148,16 @@
 
     const imgEl = $("#img");
     if (imgEl) {
+      let src = '';
+      if (p.image && typeof p.image === 'string' && p.image.trim()) {
+        src = p.image;
+      } else if (p.imageType === 'idb' && p.imageId) {
+        src = await DM_STORE.resolveProductImageSrc(p);
+      }
+      if (!src) src = 'img/placeholder.jpg';
       imgEl.onerror = () => (imgEl.src = placeholderSvg(p.name || "Produto"));
-      const src = await DM_STORE.resolveProductImageSrc(p);
-      imgEl.src = src || placeholderSvg(p.name || "Produto");
+      console.log('[Produto] Exibindo imagem:', src);
+      imgEl.src = src;
     }
 
     const link = $("#link");
@@ -190,31 +197,4 @@
   } else {
     await openView(id);
   }
-  (async () => {
-  const products = await window.DM_STORE.getProducts();
-  async function blobToDataURL(blob){
-    if(!blob) return null;
-    return await new Promise(r => {
-      const fr = new FileReader();
-      fr.onload = ()=> r(fr.result);
-      fr.readAsDataURL(blob);
-    });
-  }
-  for (const p of products) {
-    if (p.imageType === 'idb' && p.imageId) {
-      try {
-        const blob = await window.DM_STORE.getImageBlob(p.imageId);
-        const dataUrl = await blobToDataURL(blob);
-        if (dataUrl) { p.imageType = 'data'; p.imageUrl = dataUrl; delete p.imageId; }
-      } catch(e){ console.warn('erro image', p.id, e); }
-    }
-  }
-  const a = document.createElement('a');
-  a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(products));
-  a.download = 'products-with-images.json';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  console.log('Download gerado: products-with-images.json');
-})();
 })();

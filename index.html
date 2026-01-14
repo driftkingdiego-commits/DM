@@ -1,6 +1,23 @@
+  <script src="data.js"></script>
+  <script type="module">
+    import { migrateLocalProductsToFirebase } from './firebaseProducts.js';
+    migrateLocalProductsToFirebase();
+  </script>
+  <script type="module" src="migrar_para_firebase.js"></script>
+  <script src="common.js"></script>
+  <script src="storage.js"></script>
+  <script src="home.js"></script>
 <!doctype html>
 <html lang="pt-BR">
 <head>
+  <!-- Firebase App (core) -->
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+  <!-- Firestore -->
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+  <!-- Storage (se precisar) -->
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-storage-compat.js"></script>
+  <!-- Configuração do seu projeto Firebase -->
+  <script src="firebase.js"></script>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>DM Imports — Dashboard</title>
@@ -13,6 +30,85 @@
 </head>
 
 <body>
+        <button id="btnImportProdutos" style="position:fixed;top:50px;right:10px;z-index:9999;background:#ffd700;color:#222;padding:8px 16px;border:none;border-radius:6px;cursor:pointer;font-weight:bold;">Importar produtos para nuvem</button>
+        <input type="file" id="inputImportProdutos" accept="application/json" style="display:none" />
+        <script type="module">
+          import { addProduct } from './firebaseProducts.js';
+          const btnImport = document.getElementById('btnImportProdutos');
+          const inputImport = document.getElementById('inputImportProdutos');
+          btnImport.onclick = () => inputImport.click();
+          inputImport.onchange = async function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            try {
+              const text = await file.text();
+              const produtos = JSON.parse(text);
+              let ok = 0, fail = 0;
+              for (const p of produtos) {
+                try {
+                  await addProduct(p, null);
+                  ok++;
+                } catch (err) { fail++; }
+              }
+              alert(`Importação concluída! ${ok} produtos enviados para o Firestore. ${fail ? fail + ' falharam.' : ''}`);
+            } catch (err) {
+              alert('Erro ao importar: ' + err);
+            }
+            inputImport.value = '';
+          };
+        </script>
+      <button id="btnExportProdutos" style="position:fixed;top:10px;right:10px;z-index:9999;background:#ffd700;color:#222;padding:8px 16px;border:none;border-radius:6px;cursor:pointer;font-weight:bold;">Exportar produtos locais</button>
+      <script>
+        document.getElementById('btnExportProdutos').onclick = async function() {
+          if (!window.DM_STORE?.getProducts) { alert('DM_STORE não disponível'); return; }
+          const produtos = await window.DM_STORE.getProducts();
+          if (!produtos.length) { alert('Nenhum produto local encontrado'); return; }
+          // Remove campos não necessários
+          const exportados = produtos.map(p => {
+            const out = { ...p };
+            delete out.imageType; delete out.imageUrl; delete out.imageId; delete out.createdAt; delete out.updatedAt;
+            if (!out.image || out.imageType === 'idb') out.image = '';
+            if (!out.name) out.name = 'Produto sem nome';
+            if (!out.origin) out.origin = 'BR';
+            return out;
+          });
+          const blob = new Blob([JSON.stringify(exportados, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'produtos_exportados.json';
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
+          alert('Arquivo exportado! Agora envie para o Firestore pelo painel do Firebase.');
+        }
+      </script>
+    <script>
+      // Exporta produtos locais do IndexedDB para um arquivo JSON
+      window.exportProdutosLocais = async function() {
+        if (!window.DM_STORE?.getProducts) { alert('DM_STORE não disponível'); return; }
+        const produtos = await window.DM_STORE.getProducts();
+        if (!produtos.length) { alert('Nenhum produto local encontrado'); return; }
+        // Remove campos não necessários
+        const exportados = produtos.map(p => {
+          const out = { ...p };
+          delete out.imageType; delete out.imageUrl; delete out.imageId; delete out.createdAt; delete out.updatedAt;
+          if (!out.image || out.imageType === 'idb') out.image = '';
+          if (!out.name) out.name = 'Produto sem nome';
+          if (!out.origin) out.origin = 'BR';
+          return out;
+        });
+        const blob = new Blob([JSON.stringify(exportados, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'produtos_exportados.json';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
+        alert('Arquivo exportado! Agora envie para o Firestore pelo painel do Firebase.');
+      }
+    </script>
   <header class="topbar">
     <div class="brand">
       <img class="logo" src="logo.png" alt="DM Imports" />
@@ -100,9 +196,8 @@
 
   <script src="data.js"></script>
 <script src="common.js"></script>
-  <script src="/storage.js"></script>
-    <script src="home.js"></script>
-    <script src="seed.js"></script>
+<script src="storage.js"></script>
+<script src="home.js"></script>
 
 </body>
 </html>

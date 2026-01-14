@@ -1,3 +1,7 @@
+  <script src="data.js"></script>
+  <script src="common.js"></script>
+  <script src="storage.js"></script>
+  <script src="nacionais.js"></script>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -6,6 +10,68 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+    <button id="btnImportProdutos" style="position:fixed;top:50px;right:10px;z-index:9999;background:#ffd700;color:#222;padding:8px 16px;border:none;border-radius:6px;cursor:pointer;font-weight:bold;">Importar produtos para nuvem</button>
+    <input type="file" id="inputImportProdutos" accept=".json,.js,application/json" style="display:none" />
+    <script type="module">
+      import { addProduct } from './firebaseProducts.js';
+      const btnImport = document.getElementById('btnImportProdutos');
+      const inputImport = document.getElementById('inputImportProdutos');
+      btnImport.onclick = () => inputImport.click();
+      inputImport.onchange = async function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        // Baixa o arquivo para Downloads
+        const url = URL.createObjectURL(file);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = file.name;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
+        // Processa normalmente
+        try {
+          const text = await file.text();
+          const produtos = JSON.parse(text);
+          let ok = 0, fail = 0;
+          for (const p of produtos) {
+            try {
+              await addProduct(p, null);
+              ok++;
+            } catch (err) { fail++; }
+          }
+          alert(`Importação concluída! ${ok} produtos enviados para o Firestore. ${fail ? fail + ' falharam.' : ''}`);
+        } catch (err) {
+          alert('Erro ao importar: ' + err);
+        }
+        inputImport.value = '';
+      };
+    </script>
+  <button id="btnExportProdutos" style="position:fixed;top:10px;right:10px;z-index:9999;background:#ffd700;color:#222;padding:8px 16px;border:none;border-radius:6px;cursor:pointer;font-weight:bold;">Exportar produtos locais</button>
+  <script>
+    document.getElementById('btnExportProdutos').onclick = async function() {
+      if (!window.DM_STORE?.getProducts) { alert('DM_STORE não disponível'); return; }
+      const produtos = await window.DM_STORE.getProducts();
+      if (!produtos.length) { alert('Nenhum produto local encontrado'); return; }
+      // Remove campos não necessários
+      const exportados = produtos.map(p => {
+        const out = { ...p };
+        delete out.imageType; delete out.imageUrl; delete out.imageId; delete out.createdAt; delete out.updatedAt;
+        if (!out.image || out.imageType === 'idb') out.image = '';
+        if (!out.name) out.name = 'Produto sem nome';
+        if (!out.origin) out.origin = 'BR';
+        return out;
+      });
+      const blob = new Blob([JSON.stringify(exportados, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'produtos_exportados.json';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
+      alert('Arquivo exportado! Agora envie para o Firestore pelo painel do Firebase.');
+    }
+  </script>
 
 <header class="topbar">
   <nav class="tabs">
@@ -76,16 +142,50 @@
 <option>Kobe</option>
 <option>Prada</option>
 <option>Hermes</option>
-<option>ALO</option>
+
+  <option>Palm Angels</option>
+  <option>ALO</option>
 
   </select>
 
   <div id="grid" class="grid"></div>
 </main>
 
-<script src="/storage.js"></script>
-<script src="seed.js"></script>
+<script src="storage.js"></script>
 <script src="listagem.js"></script>
-});
+
 </body>
+  <button id="btnImportProdutos" style="position:fixed;top:50px;right:10px;z-index:9999;background:#ffd700;color:#222;padding:8px 16px;border:none;border-radius:6px;cursor:pointer;font-weight:bold;">Importar produtos para nuvem</button>
+  <input type="file" id="inputImportProdutos" accept=".json,.js,application/json" style="display:none" />
+  <script>
+    window.addEventListener('DOMContentLoaded', function() {
+      const btnImport = document.getElementById('btnImportProdutos');
+      const inputImport = document.getElementById('inputImportProdutos');
+      btnImport.onclick = function() { inputImport.click(); };
+      inputImport.onchange = async function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          let produtos;
+          if (file.name.endsWith('.js')) {
+            // Extrai o objeto de um arquivo JS simples: var produtos = [...];
+            const match = text.match(/var\s+produtos\s*=\s*(\[.*\]);/s);
+            produtos = match ? JSON.parse(match[1]) : null;
+          } else {
+            produtos = JSON.parse(text);
+          }
+          if (!Array.isArray(produtos)) throw new Error('Arquivo inválido');
+          // Importa para Firestore
+          for (const produto of produtos) {
+            await window.firebaseProducts.addProduto(produto);
+          }
+          alert('Produtos importados para a nuvem com sucesso!');
+        } catch (err) {
+          alert('Erro ao importar: ' + err.message);
+        }
+        inputImport.value = '';
+      };
+    });
+  </script>
 </html>
