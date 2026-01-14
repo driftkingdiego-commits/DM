@@ -281,7 +281,6 @@
 // Removed automatic download to avoid unwanted file saves on page load.
 // If you need an export button, call the export function manually.
 window.DM_STORE?.getProducts().then(list=>{ console.log('produtos:', list.length); console.log(list.slice(0,3)); });
-// Removido download automático de products.json. Se quiser exportar, crie um botão para isso.
 })();
 
 
